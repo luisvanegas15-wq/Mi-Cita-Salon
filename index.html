@@ -408,7 +408,7 @@ function saveAppt(){const d=draft;d.time=$('#at').value;d.date=$('#ad').value;
  const c=cli(rec.cid);
  if(isNew){modal(`<div style="text-align:center"><div style="font-size:42px">✅</div><h2>Cita agendada</h2><p class="mut">${esc(c.name)} · ${esc(svc(rec.sid).name+addTxt(rec))}<br>${rec.pid?'con '+esc(pro(rec.pid).name)+'<br>':''}${cap(dLong(rec.date))}, ${h12(rec.time)}<br><b style="color:var(--ink)">Total ${money(rec.price)}</b>${rec.dep?` · <b style="color:var(--ok)">abonó ${money(rec.dep.amount)}</b>`:''}</p>
  ${c.phone?`<button class="btn wa full" style="margin-top:14px" onclick="wa('conf','${rec.id}');closeM()">Enviar confirmación por WhatsApp</button>`:''}<button class="btn ghost full" style="margin-top:8px" onclick="closeM()">Listo</button></div>`)}else closeM();render()}
-function setSt(id,st){const a=AP.find(x=>x.id===id);const was=a.status;a.status=st;if(st!=='done')a.paid=null;save();closeM();render();
+function setSt(id,st){const a=AP.find(x=>x.id===id);const was=a.status;a.status=st;if(st!=='done')invRestore(a);if(st!=='done')a.paid=null;save();closeM();render();
  if(st==='cancel'&&was!=='cancel'&&a.date>=iso(today())){const w=WL.filter(x=>!x.date||x.date===a.date);if(w.length)freedModal(a,w)}}
 function freedModal(a,w){modal(`<h2>Se liberó un espacio 🎉</h2><p class="sm mut">${cap(dLong(a.date))}, ${h12(a.time)} (${a.dur||60} min). Estas personas están en lista de espera:</p>
  <div class="card" style="margin-top:10px">${w.map(x=>{const c=cli(x.cid);return `<div class="li"><div><b>${esc(c.name)}</b><div class="xs mut">${esc(x.sid?svc(x.sid).name:'Cualquier servicio')}${x.date?' · '+dShort(x.date):' · cualquier día'}</div></div><div class="row" style="gap:6px"><button class="btn s wa" onclick="waWait('${x.id}','${a.date}','${a.time}')">Avisar</button><button class="btn s pri" onclick="fromWait('${x.id}','${a.date}','${a.time}')">Agendar</button></div></div>`}).join('')}</div>
@@ -420,9 +420,9 @@ function doneAppt(id){const a=AP.find(x=>x.id===id);let m=store.get('lastM','Efe
  <label class="f">Medio de pago</label><div class="pills" id="pms">${METHODS.map(x=>`<button class="pill ${x===m?'on':''}" onclick="document.querySelectorAll('#pms .pill').forEach(p=>p.classList.remove('on'));this.classList.add('on')">${x}</button>`).join('')}</div>
  <label class="f">Propina (opcional)</label><input id="ptp" inputmode="numeric" placeholder="$0">
  <button class="btn ok full" style="margin-top:16px" onclick="confirmDone('${id}')">Guardar pago</button>`)}
-function confirmDone(id){const a=AP.find(x=>x.id===id);const m=$('#pms .pill.on').textContent;store.set('lastM',m);a.status='done';a.paid={amount:+$('#pm').value.replace(/\D/g,'')||0,method:m,tip:+$('#ptp').value.replace(/\D/g,'')||0};save();render();
+function confirmDone(id){const a=AP.find(x=>x.id===id);const m=$('#pms .pill.on').textContent;store.set('lastM',m);a.status='done';a.paid={amount:+$('#pm').value.replace(/\D/g,'')||0,method:m,tip:+$('#ptp').value.replace(/\D/g,'')||0};const iu=invUse(a);save();render();
  const s=svc(a.sid),c=cli(a.cid),has=nextVisit(a.cid),nd=s.every?addD(a.date,s.every):null;
- modal(`<div style="text-align:center"><div style="font-size:40px">💖</div><h2>¡Pago guardado!</h2><p class="mut">${money(apInc(a))}${apTip(a)?' + '+money(apTip(a))+' de propina':''} · ${esc(m)}</p></div>
+ modal(`<div style="text-align:center"><div style="font-size:40px">💖</div><h2>¡Pago guardado!</h2><p class="mut">${money(apInc(a))}${apTip(a)?' + '+money(apTip(a))+' de propina':''} · ${esc(m)}</p></div>${iu}
  ${nd&&!has?`<div class="card" style="margin-top:12px"><b>🔁 ¿Le dejas la próxima cita?</b><p class="sm mut" style="margin:4px 0 10px">${esc(s.name)} se repite cada ${s.every} días. Le tocaría el <b>${dLong(nd)}</b>.</p><button class="btn pri full" onclick="newAppt('${nd}',null,'${a.cid}','${a.sid}')">Agendar próxima cita</button></div>`:''}
  <div style="display:grid;gap:8px;margin-top:8px"><label class="btn ghost full">📷 Foto del trabajo<input type="file" accept="image/*" style="display:none" onchange="addPhoto(this,'${a.cid}',true)"></label>
  ${c.phone?`<button class="btn ghost full" onclick="wa('gracias','${a.id}')">💬 Enviar agradecimiento</button>`:''}
@@ -435,7 +435,7 @@ function apMenu(id){const a=AP.find(x=>x.id===id),c=cli(a.cid);
  ${a.status!=='pend'?`<button class="btn ghost full" onclick="setSt('${id}','pend')">↩️ Volver a pendiente</button>`:''}
  ${a.status!=='noshow'?`<button class="btn ghost full" onclick="setSt('${id}','noshow')">🚫 No vino${a.dep?' (se queda el abono)':''}</button>`:''}
  ${a.status!=='cancel'?`<button class="btn ghost full" onclick="setSt('${id}','cancel')">✖️ Cancelar cita</button>`:''}
- <button class="btn bad full" onclick="AP=AP.filter(x=>x.id!=='${id}');save();closeM();render()">🗑️ Eliminar</button></div>`)}
+ <button class="btn bad full" onclick="invRestore(AP.find(x=>x.id==='${id}'));AP=AP.filter(x=>x.id!=='${id}');save();closeM();render()">🗑️ Eliminar</button></div>`)}
 /* ---------- Caja ---------- */
 function range(p){const t=iso(today());if(p==='hoy')return[t,t];if(p==='semana'){const d=parse(t);d.setDate(d.getDate()-((d.getDay()+6)%7));return[iso(d),addD(iso(d),6)]}return[t.slice(0,8)+'01',t.slice(0,8)+'31']}
 function proStats(a,b){const inR=x=>x.date>=a&&x.date<=b;return PR.map(p=>{const r=AP.filter(x=>inR(x)&&x.pid===p.id),done=r.filter(x=>x.status==='done'),sales=r.reduce((s,x)=>s+apInc(x),0),tips=r.reduce((s,x)=>s+apTip(x),0),com=Math.round(sales*(p.comm||0)/100);return {p,n:done.length,ns:r.filter(x=>x.status==='noshow').length,sales,tips,com,pay:com+tips}}).filter(x=>x.n||x.sales||x.p.on!==false)}
@@ -539,9 +539,10 @@ function savePrices(first){document.querySelectorAll('[data-s]').forEach(i=>{con
 function editSvc(id){const s=id?svc(id):{name:'',price:'',dur:60,every:0,dep:0,color:COLORS[SV.length%COLORS.length]};
  modal(`<h2>${id?'Editar':'Nuevo'} servicio</h2><label class="f">Nombre</label><input id="sn" value="${esc(s.name)}"><div class="row"><div class="grow"><label class="f">Precio</label><input id="sp" inputmode="numeric" value="${s.price}"></div><div class="grow"><label class="f">Duración (min)</label><input id="sd" inputmode="numeric" value="${s.dur}"></div></div>
  <div class="row"><div class="grow"><label class="f">Abono para separar</label><input id="sdp" inputmode="numeric" value="${s.dep||0}"></div><div class="grow"><label class="f">Vuelve cada (días)</label><input id="se" inputmode="numeric" value="${s.every||0}"></div></div><div class="xs mut" style="margin-top:4px">Abono 0 = no pides. Vuelve cada 0 = no aplica. Ej: retoque cada 21 días.</div>
+ ${svcUsesHTML(s.uses)}
  <label class="f">Color</label><div class="pills" id="scs">${COLORS.map(c=>`<button class="pill ${c===s.color?'on':''}" data-c="${c}" style="width:34px;height:34px;padding:0;background:${c};border-width:3px;border-color:${c===s.color?'var(--ink)':'transparent'}" onclick="document.querySelectorAll('#scs .pill').forEach(p=>{p.classList.remove('on');p.style.borderColor='transparent'});this.classList.add('on');this.style.borderColor='var(--ink)'"></button>`).join('')}</div><div id="ser" class="err"></div>
  <button class="btn pri full" style="margin-top:16px" onclick="saveSvc('${id||''}')">Guardar</button>${id?`<button class="btn bad full" style="margin-top:8px" onclick="SV=SV.filter(x=>x.id!=='${id}');save();vSvc()">Eliminar servicio</button>`:''}`)}
-function saveSvc(id){const n=$('#sn').value.trim();if(!n){$('#ser').textContent='Escribe el nombre.';return}const o={name:n,price:+$('#sp').value.replace(/\D/g,'')||0,dur:+$('#sd').value.replace(/\D/g,'')||30,dep:+$('#sdp').value.replace(/\D/g,'')||0,every:+$('#se').value.replace(/\D/g,'')||0,color:($('#scs .pill.on')||{dataset:{c:COLORS[0]}}).dataset.c};
+function saveSvc(id){const n=$('#sn').value.trim();if(!n){$('#ser').textContent='Escribe el nombre.';return}const o={name:n,price:+$('#sp').value.replace(/\D/g,'')||0,dur:+$('#sd').value.replace(/\D/g,'')||30,dep:+$('#sdp').value.replace(/\D/g,'')||0,every:+$('#se').value.replace(/\D/g,'')||0,uses:readUses(),color:($('#scs .pill.on')||{dataset:{c:COLORS[0]}}).dataset.c};
  if(id)Object.assign(svc(id),o);else SV.push({id:uid(),...o});save();vSvc()}
 function vTpl(){modal(`<h2>Mensajes de WhatsApp</h2><p class="sm mut">Puedes usar {cliente}, {servicio}, {dia}, {hora} y {negocio}. Se reemplazan solos.</p>
  ${Object.keys(TPL).map(k=>`<label class="f">${TPLN[k]}</label><textarea id="t_${k}">${esc(B.tpl[k]||TPL[k])}</textarea>`).join('')}
@@ -589,7 +590,7 @@ function startDemo0(){const t=iso(today());B=baseBiz('Nails by Caro','Carolina',
  const td=AP.filter(a=>a.date===t).sort((a,b)=>toMin(a.time)-toMin(b.time));const nowM=new Date().getHours()*60+new Date().getMinutes();td.forEach((a,i)=>{if(toMin(a.time)+a.dur<=nowM||i<2&&nowM>toMin(a.time)){a.status='done';a.paid={amount:a.price-depOf(a),method:'Nequi',tip:0}}});
  EX=[{id:'e1',concept:'Insumos',amount:180000,date:t.slice(0,8)+'02'},{id:'e2',concept:'Arriendo',amount:350000,date:t.slice(0,8)+'01'}].filter(e=>e.date<=t);
  WL=[{id:'w1',cid:'c8',sid:'s2',date:'',created:t}];
- IV=mkInv('unas','i');IV[0].stock=1;IV[3].stock=0;IV[5].stock=2;IM=[];
+ IV=mkInv('unas','i');IV[0].stock=1;IV[3].stock=0;IV[5].stock=2;IM=[];SV[0].uses=[{iid:'i5',qty:1},{iid:'i7',qty:.1}];SV[2].uses=[{iid:'i0',qty:.1},{iid:'i1',qty:.05},{iid:'i5',qty:1}];SV[3].uses=[{iid:'i3',qty:.1},{iid:'i4',qty:.1},{iid:'i6',qty:.1}];
  if(!lic){lic={trial:1,date:t};store.set('lic',lic)}save();unlocked=true;tab='hoy';render()}
 
 /* ---------- Lista de espera ---------- */
@@ -827,6 +828,19 @@ function shopList(){const l=invLow();if(!l.length){toast('No hay productos bajos
  const txt=`🛒 Lista de compras · ${B.name}\n${cap(dLong(iso(today())))}\n\n${l.map(x=>{const b=Math.max(1,Math.ceil(x.min*2-x.stock));return `• ${x.name}: comprar ${nq(b)} ${x.unit} (quedan ${nq(x.stock)})`}).join('\n')}${l.some(x=>x.cost)?`\n\n💵 Aproximado: ${money(l.reduce((s,x)=>s+Math.max(1,Math.ceil(x.min*2-x.stock))*(x.cost||0),0))}`:''}`;
  window._sl=txt;modal(`<h2>🛒 Lista de compras</h2><p class="sm mut">Lo que está en el mínimo o agotado. Sugiero comprar hasta el doble del mínimo.</p><pre style="white-space:pre-wrap;font-family:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px">${esc(txt)}</pre>
  <div class="row" style="margin-top:12px"><button class="btn grow" onclick="copyTxt(window._sl)">Copiar</button><button class="btn wa grow" onclick="window.open('https://wa.me/?text='+encodeURIComponent(window._sl),'_blank')">WhatsApp</button></div>`)}
+
+/* ---------- Descuento automático por servicio ---------- */
+function svcUsesHTML(u){u=(u||[]).filter(x=>itm(x.iid));
+ if(!IV.length)return `<label class="f">📦 Productos que gasta</label><div class="xs mut">Agrega tus productos en Inventario y aquí eliges cuáles gasta este servicio para descontarlos solos.</div>`;
+ return `<label class="f">📦 Productos que gasta cada vez</label><div class="xs mut" style="margin-bottom:6px">Al marcar la cita como atendida se descuentan solos. Usa decimales si gasta una parte: 0.1 = una décima del frasco.</div>
+ <div id="sus">${u.map(x=>suRow(x.iid,x.qty)).join('')}</div><button class="btn s ghost" style="margin-top:6px" onclick="document.querySelector('#sus').insertAdjacentHTML('beforeend',suRow())">+ Agregar producto</button>`}
+function suRow(iid,qty){return `<div class="row su" style="gap:6px;margin-top:6px"><select class="su-i grow">${IV.map(x=>`<option value="${x.id}" ${x.id===iid?'selected':''}>${esc(x.name)} (${esc(x.unit)})</option>`).join('')}</select><input class="su-q" inputmode="decimal" value="${qty??1}" style="width:72px;text-align:center"><button class="btn s ghost" onclick="this.parentNode.remove()" aria-label="Quitar">✕</button></div>`}
+function readUses(){const m={};document.querySelectorAll('#sus .su').forEach(r=>{const i=r.querySelector('.su-i').value,q=numD(r.querySelector('.su-q').value);if(i&&q)m[i]=nq((m[i]||0)+q)});return Object.entries(m).map(([iid,qty])=>({iid,qty}))}
+function invUse(a){if(a.invd)return '';const u=(svc(a.sid).uses||[]).filter(x=>itm(x.iid));if(!u.length)return '';const al=[];
+ u.forEach(x=>{const it=itm(x.iid),was=invSt(it);it.stock=nq(it.stock-x.qty);IM.push({id:uid(),iid:x.iid,date:a.date,qty:-x.qty,kind:'use',note:'Cita: '+cli(a.cid).name.split(' ')[0]+' · '+svc(a.sid).name,aid:a.id});if(invSt(it)!=='ok'&&was==='ok')al.push(it)});
+ a.invd=1;
+ return `<div class="card" style="margin-top:12px;padding:12px 14px"><b>📦 Se descontó del inventario</b>${u.map(x=>{const it=itm(x.iid);return `<div class="li sm"><span>${esc(it.name)} −${nq(x.qty)}</span><span class="mut">quedan ${nq(it.stock)} ${esc(it.unit)}</span></div>`}).join('')}${al.length?`<div class="banner" style="margin:8px 0 0">⚠️ ${al.map(i=>esc(i.name)).join(', ')} ${al.length===1?'quedó':'quedaron'} en el mínimo. <a href="#" onclick="closeM();shopList();return false">Ver lista de compras</a></div>`:''}</div>`}
+function invRestore(a){if(!a||!a.invd)return;IM.filter(m=>m.aid===a.id).forEach(m=>{const it=itm(m.iid);if(it)it.stock=nq(it.stock-m.qty)});IM=IM.filter(m=>m.aid!==a.id);a.invd=0}
 </script>
 <script>(function(){const m=(location.hash||'').match(/activar=([^&]+)/);if(!m)return;verifyLic(decodeURIComponent(m[1])).then(n=>{try{history.replaceState(null,'',location.pathname)}catch(e){}if(n)licOK(n);else{const M='Ese enlace de activación no es válido. Escríbenos por WhatsApp al 318 717 9215.';showAct=true;render();const e=document.getElementById('aerr');if(e)e.textContent=M;else{const d=document.createElement('div');d.textContent=M;d.style.cssText='position:fixed;left:16px;right:16px;bottom:24px;z-index:9999;background:#c4473d;color:#fff;padding:14px;border-radius:12px;font:600 15px system-ui;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}}})})();</script>
 </body>
