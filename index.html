@@ -77,7 +77,7 @@ textarea{min-height:70px;resize:vertical}
 .li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
 .li:first-child{border-top:0}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
-nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:4px 8px;cursor:pointer;min-width:58px}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:4px 2px;cursor:pointer;min-width:50px}
 nav button svg{width:23px;height:23px}
 nav button.on{color:var(--ac);font-weight:600}
 .hide{display:none!important}
@@ -207,10 +207,10 @@ vuelve:'Hola {cliente} 😊 Hace rato no te vemos en {negocio}. Esta semana teng
 espera:'Hola {cliente} 😊 Se liberó un espacio en {negocio} {dia} a las {hora}. ¿Lo quieres? Respóndeme rápido para separártelo.',
 cumple:'¡Feliz cumpleaños, {cliente}! 🎂 De parte de {negocio} te deseamos un día increíble. Tienes un detalle especial en tu próxima cita.'};
 const TPLN={conf:'Al agendar',rec:'Recordatorio',gracias:'Gracias después de la cita',toca:'Ya le toca volver',vuelve:'Invitar a volver',espera:'Lista de espera',cumple:'Cumpleaños'};
-let B=store.get('biz',null),SV=store.get('svc',[]),CL=store.get('cli',[]),AP=store.get('apt',[]),EX=store.get('exp',[]),WL=store.get('wl',[]),PR=store.get('pro',[]),lic=store.get('lic',null);
+let B=store.get('biz',null),SV=store.get('svc',[]),CL=store.get('cli',[]),AP=store.get('apt',[]),EX=store.get('exp',[]),WL=store.get('wl',[]),PR=store.get('pro',[]),IV=store.get('inv',[]),IM=store.get('invm',[]),lic=store.get('lic',null);
 let selPro='';
 let tab='hoy',selDay=iso(today()),weekStart=null,cajaP='mes',q='',unlocked=false,pinBuf='',showAct=false,ob={step:0,type:'unas',name:'',owner:''},overlapOK=false;
-function save(){store.set('biz',B);store.set('svc',SV);store.set('cli',CL);store.set('apt',AP);store.set('exp',EX);store.set('wl',WL);store.set('pro',PR)}
+function save(){store.set('biz',B);store.set('svc',SV);store.set('cli',CL);store.set('apt',AP);store.set('exp',EX);store.set('wl',WL);store.set('pro',PR);store.set('inv',IV);store.set('invm',IM)}
 const pro=id=>PR.find(p=>p.id===id)||{id:'',name:'Sin asignar',color:'#999',comm:0};
 const actPR=()=>PR.filter(p=>p.on!==false);
 const proChip=id=>{const p=pro(id);return id?`<span class="pchip" style="--pc:${p.color}">${esc(p.name.split(' ')[0])}</span>`:''};
@@ -237,7 +237,7 @@ function wa(t,aid,cid){const a=aid?AP.find(x=>x.id===aid):null;const c=cli(cid||
 if(a&&t==='rec'){a.rem=1;save()}window.open('https://wa.me/'+p+'?text='+encodeURIComponent(fill(t,a,c)),'_blank');setTimeout(render,300)}
 
 /* ---------- Render ---------- */
-const NAV={hoy:['Hoy','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],agenda:['Agenda','<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>'],clientes:['Clientes','<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-1.5-5-4-5.6"/>'],caja:['Caja','<rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/>'],mas:['Más','<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']};
+const NAV={hoy:['Hoy','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],agenda:['Agenda','<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>'],clientes:['Clientes','<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-1.5-5-4-5.6"/>'],caja:['Caja','<rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/>'],inv:['Inventario','<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'],mas:['Más','<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']};
 function render(){
  const nav=$('#nav'),fab=$('#fab');const hideAll=()=>{nav.classList.add('hide');fab.classList.add('hide')};
  const bk=getBooking();if(bk){hideAll();$('#app').innerHTML=vBook(bk);return}
@@ -246,11 +246,11 @@ function render(){
  if(asPro&&PR.some(p=>p.id===asPro)){hideAll();$('#app').innerHTML=vProPanel(proData(asPro),true);return}
  if(B.pin&&!unlocked){hideAll();$('#app').innerHTML=vLock();return}
  if(showAct||trialLeft()<=0){hideAll();$('#app').innerHTML=vActivar();return}
- nav.classList.remove('hide');fab.classList.toggle('hide',tab==='mas');
+ nav.classList.remove('hide');fab.classList.toggle('hide',tab==='mas'||tab==='inv');
  nav.innerHTML=navHTML();
  const tb=lic&&lic.trial?`<div class="banner row between"><span>🎁 Prueba gratis: <b>${trialLeft()} día${trialLeft()===1?'':'s'}</b></span><button class="btn s dark" onclick="showAct=true;render()">Activar</button></div>`:'';
  const demo=B.demo?`<div class="banner" style="background:var(--confb)"><b>Estás viendo datos de ejemplo.</b> Explora con calma. <a href="#" onclick="clearDemo();return false">Empezar con mis datos</a></div>`:'';
- $('#app').innerHTML=tb+demo+backBar()+({hoy:vHoy,agenda:vAgenda,clientes:vClientes,caja:vCaja,mas:vMas}[tab])();
+ $('#app').innerHTML=tb+demo+backBar()+({hoy:vHoy,agenda:vAgenda,clientes:vClientes,caja:vCaja,inv:vInv,mas:vMas}[tab])();
 }
 let navStack=[];
 try{if(!location.hash.startsWith('#r=')&&!location.hash.startsWith('#p=')){history.replaceState({root:1},'');history.pushState({app:1},'')}}catch(e){}
@@ -289,7 +289,7 @@ function vHoy(){const t=iso(today()),tm=addD(t,1),list=dayAppts(t),act=list.filt
  <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn grow nw" onclick="shareSlots()">📣 Mis espacios</button><button class="btn grow nw" onclick="pasteOrder()">📥 Pegar pedido</button></div>
  <div class="card"><div class="row between" style="margin-bottom:6px"><h2 style="margin:0">Citas de hoy</h2><button class="btn s ghost" onclick="selDay=iso(today());go('agenda')">Ver agenda</button></div>
  ${list.length?list.map(a=>apRow(a)).join(''):`<div class="empty">Sin citas para hoy.<br><button class="btn pri" style="margin-top:10px" onclick="newAppt()">Agendar una cita</button></div>`}</div>
- </div><div class="d2">${tom.length?`<div class="card"><h2>Recordatorios para mañana</h2><p class="sm mut" style="margin:-4px 0 8px">${pendRem.length?`Te faltan ${pendRem.length} por enviar. Un recordatorio reduce las citas perdidas.`:'¡Listo! Ya recordaste todas las citas de mañana.'}</p>
+ </div><div class="d2">${invAlertCard()}${tom.length?`<div class="card"><h2>Recordatorios para mañana</h2><p class="sm mut" style="margin:-4px 0 8px">${pendRem.length?`Te faltan ${pendRem.length} por enviar. Un recordatorio reduce las citas perdidas.`:'¡Listo! Ya recordaste todas las citas de mañana.'}</p>
  ${tom.map(a=>`<div class="li"><div><b>${h12(a.time)}</b> · ${esc(cli(a.cid).name)}<div class="xs mut">${esc(svc(a.sid).name)}</div></div><button class="btn s ${a.rem?'ghost':'wa'}" onclick="wa('rec','${a.id}')">${a.rem?'✓ Enviado':'Enviar'}</button></div>`).join('')}</div>`:''}
  ${due.length?`<div class="card"><h2>🔁 Ya les toca volver</h2><p class="sm mut" style="margin:-4px 0 8px">Según cada cuánto se hacen su servicio.</p>${due.map(x=>`<div class="li"><div><b>${esc(x.c.name)}</b><div class="xs mut">${esc(svc(x.a.sid).name)} · ${x.left>0?'le toca en '+x.left+' día'+(x.left===1?'':'s'):x.left===0?'le toca hoy':'le tocaba hace '+(-x.left)+' día'+(x.left===-1?'':'s')}</div></div><div class="row" style="gap:6px"><button class="btn s wa" onclick="wa('toca','${x.a.id}')">Escribir</button><button class="btn s" onclick="newAppt(null,null,'${x.c.id}','${x.a.sid}')">Agendar</button></div></div>`).join('')}</div>`:''}
  ${bd.length?`<div class="card"><h2>🎂 Cumpleaños esta semana</h2>${bd.map(c=>`<div class="li"><div><b>${esc(c.name)}</b><div class="xs mut">${c.bday===md?'¡Hoy!':dShort(t.slice(0,4)+'-'+c.bday)}</div></div><button class="btn s wa" onclick="wa('cumple',null,'${c.id}')">Felicitar</button></div>`).join('')}</div>`:''}
@@ -485,7 +485,7 @@ function saveExp(){const c=$('#ec').value.trim(),v=+$('#ev').value.replace(/\D/g
 function vMas(){const l=lic&&!lic.trial;
  return `<div class="hero"><div class="row" style="position:relative;z-index:1"><div class="av" style="background:var(--ac);width:52px;height:52px;font-size:22px">${TYPES[B.type][0]}</div><div><h2 style="margin:0;color:#fff">${esc(B.name)}</h2><div class="mut sm">${esc(B.owner)} · ${TYPES[B.type][1]} · ${actPR().length} profesional${actPR().length===1?'':'es'}</div></div></div></div>
  <div class="card" style="padding:4px 16px">
- ${[['vTeam()','👥','Equipo y comisiones'],['enterPro()','👤','Modo profesional'],['vLink()','🔗','Link de reservas'],['shareSlots()','📣','Compartir espacios libres'],['vWait()','⏳','Lista de espera'],['editBiz()','🏪','Mi salón y horario'],['vSvc()','💅','Servicios, precios y adicionales'],['vTpl()','💬','Mensajes de WhatsApp'],['vPin()','🔒',B.pin?'Cambiar o quitar PIN':'Proteger con PIN'],['vBackup()','💾','Copia de seguridad'],['vLegal()','📄','Privacidad y términos'],['vHelp()','❓','Cómo instalar y usar']].map(([f,i,t])=>`<div class="li" style="cursor:pointer" onclick="${f}"><span>${i} ${t}</span><span class="mut">›</span></div>`).join('')}</div>
+ ${[['vTeam()','👥','Equipo y comisiones'],["go('inv')",'📦','Inventario y alertas'],['enterPro()','👤','Modo profesional'],['vLink()','🔗','Link de reservas'],['shareSlots()','📣','Compartir espacios libres'],['vWait()','⏳','Lista de espera'],['editBiz()','🏪','Mi salón y horario'],['vSvc()','💅','Servicios, precios y adicionales'],['vTpl()','💬','Mensajes de WhatsApp'],['vPin()','🔒',B.pin?'Cambiar o quitar PIN':'Proteger con PIN'],['vBackup()','💾','Copia de seguridad'],['vLegal()','📄','Privacidad y términos'],['vHelp()','❓','Cómo instalar y usar']].map(([f,i,t])=>`<div class="li" style="cursor:pointer" onclick="${f}"><span>${i} ${t}</span><span class="mut">›</span></div>`).join('')}</div>
  <div class="card"><div class="row between"><div><b>${l?'App activada':'Prueba gratis'}</b><div class="sm mut">${l?esc(lic.name)+' · '+esc(lic.code):trialLeft()+' día'+(trialLeft()===1?'':'s')+' restantes'}</div></div>${l?'<span class="chip st-done">Activa</span>':`<button class="btn s pri" onclick="showAct=true;render()">Activar</button>`}</div></div>
  <p class="xs mut" style="text-align:center;margin-top:16px">MiCita Salón · LV Studio · Tus datos se guardan solo en este celular.</p>`}
 function vTeam(){modal(`<div class="row between"><h2 style="margin:0">Equipo</h2><button class="btn s pri" onclick="editPro()">+ Agregar</button></div>
@@ -548,13 +548,13 @@ function vTpl(){modal(`<h2>Mensajes de WhatsApp</h2><p class="sm mut">Puedes usa
  <button class="btn pri full" style="margin-top:14px" onclick="Object.keys(TPL).forEach(k=>B.tpl[k]=document.querySelector('#t_'+k).value.trim()||TPL[k]);save();closeM();toast('Mensajes guardados')">Guardar</button><button class="btn ghost full" style="margin-top:8px" onclick="B.tpl={...TPL};save();vTpl()">Restaurar los originales</button>`)}
 function vPin(){modal(`<h2>${B.pin?'PIN de la app':'Proteger con PIN'}</h2><p class="sm mut">Pide un PIN de 4 números cada vez que abres la app. Útil si prestas el celular.</p><label class="f">Nuevo PIN</label><input id="pn" inputmode="numeric" maxlength="4" placeholder="4 números"><div id="per" class="err"></div>
  <button class="btn pri full" style="margin-top:14px" onclick="const v=document.querySelector('#pn').value;if(!/^\\d{4}$/.test(v)){document.querySelector('#per').textContent='Deben ser 4 números.';return}B.pin=v;unlocked=true;save();closeM();toast('PIN guardado')">Guardar PIN</button>${B.pin?`<button class="btn ghost full" style="margin-top:8px" onclick="B.pin='';save();closeM();toast('PIN quitado')">Quitar PIN</button>`:''}`)}
-function backupStr(){return btoa(unescape(encodeURIComponent(JSON.stringify({B,SV,CL,AP,EX,WL,PR,lic,v:3}))))}
+function backupStr(){return btoa(unescape(encodeURIComponent(JSON.stringify({B,SV,CL,AP,EX,WL,PR,IV,IM,lic,v:4}))))}
 function vBackup(){modal(`<h2>Copia de seguridad</h2><p class="sm mut">Tus datos viven solo en este celular. Descarga una copia cada semana y guárdala en Drive o envíatela por WhatsApp. Si cambias de celular, la restauras aquí.</p>
  <p class="xs mut" style="margin-top:6px">Las fotos de trabajos no van en la copia: guárdalas también en tu galería.</p>
  <button class="btn pri full" style="margin-top:12px" onclick="dlBackup()">Descargar copia</button>
  <label class="f" style="margin-top:18px">Restaurar desde archivo</label><input type="file" accept=".txt,.json" onchange="readBk(this)"><div id="bkm" class="err"></div>`)}
 function dlBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupStr()],{type:'text/plain'}));a.download='micitasalon-respaldo-'+iso(today())+'.txt';document.body.appendChild(a);a.click();a.remove();B.lastBk=iso(today());save();toast('Copia descargada')}
-function readBk(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob(r.result.trim()))));if(!d.B)throw 0;({B,SV,CL,AP}=d);EX=d.EX||[];WL=d.WL||[];PR=d.PR||[];if(d.lic&&!(lic&&!lic.trial)){lic=d.lic;store.set('lic',lic)}save();closeM();render();toast('Datos restaurados')}catch(e){$('#bkm').textContent='Ese archivo no es una copia válida de MiCita Salón.'}};r.readAsText(f)}
+function readBk(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob(r.result.trim()))));if(!d.B)throw 0;({B,SV,CL,AP}=d);EX=d.EX||[];WL=d.WL||[];PR=d.PR||[];IV=d.IV||[];IM=d.IM||[];if(d.lic&&!(lic&&!lic.trial)){lic=d.lic;store.set('lic',lic)}save();closeM();render();toast('Datos restaurados')}catch(e){$('#bkm').textContent='Ese archivo no es una copia válida de MiCita Salón.'}};r.readAsText(f)}
 function vHelp(){modal(`<h2>Cómo usar MiCita Salón</h2>
  <p><b>Instalarla como app</b><br><span class="sm mut">iPhone: en Safari toca Compartir → Agregar a inicio. Android: en Chrome toca ⋮ → Instalar app o Agregar a pantalla principal.</span></p><br>
  <p><b>Agendar</b><br><span class="sm mut">Toca el botón + o un espacio libre en la Agenda. Si el cliente es nuevo, escribe su nombre y celular y se guarda solo. Si te dio abono, regístralo ahí mismo.</span></p><br>
@@ -574,7 +574,7 @@ function vWelcome(){if(ob.step===0)return `<div style="text-align:center;padding
  <p class="xs mut" style="text-align:center;margin-top:16px">Tus datos se guardan solo en este celular. Funciona sin internet.</p>`}
 function baseBiz(name,owner,type){return{name,owner,type,open:'08:00',close:'19:00',days:[1,2,3,4,5,6],tpl:{...TPL},pin:'',start:iso(today()),addons:mkAdd(type)}}
 function startApp(){const n=ob.name.trim(),o=ob.owner.trim();if(!n||!o){$('#oer').textContent='Escribe el nombre del salón y tu nombre.';return}
- B=baseBiz(n,o,ob.type);SV=mkSvc(ob.type);CL=[];AP=[];EX=[];WL=[];PR=[{id:'p'+uid(),name:o,phone:'',comm:0,color:COLORS[0],on:true}];
+ B=baseBiz(n,o,ob.type);SV=mkSvc(ob.type);CL=[];AP=[];EX=[];WL=[];IV=[];IM=[];PR=[{id:'p'+uid(),name:o,phone:'',comm:0,color:COLORS[0],on:true}];
  if(!lic){lic={trial:1,date:iso(today())};store.set('lic',lic)}save();unlocked=true;tab='hoy';render();vPrices(true)}
 function startDemo0(){const t=iso(today());B=baseBiz('Nails by Caro','Carolina','unas');B.demo=1;B.wa='3001234567';B.policy='Se separa con abono de $10.000 por Nequi';B.addr='Barrio El Prado';
  SV=mkSvc('unas','s');SV[3].dep=20000;SV[4].dep=15000;if(SV[5])SV[5].dep=20000;
@@ -589,6 +589,7 @@ function startDemo0(){const t=iso(today());B=baseBiz('Nails by Caro','Carolina',
  const td=AP.filter(a=>a.date===t).sort((a,b)=>toMin(a.time)-toMin(b.time));const nowM=new Date().getHours()*60+new Date().getMinutes();td.forEach((a,i)=>{if(toMin(a.time)+a.dur<=nowM||i<2&&nowM>toMin(a.time)){a.status='done';a.paid={amount:a.price-depOf(a),method:'Nequi',tip:0}}});
  EX=[{id:'e1',concept:'Insumos',amount:180000,date:t.slice(0,8)+'02'},{id:'e2',concept:'Arriendo',amount:350000,date:t.slice(0,8)+'01'}].filter(e=>e.date<=t);
  WL=[{id:'w1',cid:'c8',sid:'s2',date:'',created:t}];
+ IV=mkInv('unas','i');IV[0].stock=1;IV[3].stock=0;IV[5].stock=2;IM=[];
  if(!lic){lic={trial:1,date:t};store.set('lic',lic)}save();unlocked=true;tab='hoy';render()}
 
 /* ---------- Lista de espera ---------- */
@@ -748,6 +749,84 @@ function sendProAgenda(pid){const p=pro(pid),u=proURL(pid),txt=`Hola ${p.name.sp
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&B)render()});
+
+/* ---------- Inventario ---------- */
+const INVT={unas:[['Esmalte semipermanente','Esmaltes','und',12,4,18000],['Base y top coat','Esmaltes','und',4,2,25000],['Acetona','Insumos','frasco',3,1,12000],['Polvo acrílico','Acrílico','frasco',2,1,45000],['Monómero','Acrílico','frasco',2,1,40000],['Limas','Insumos','und',30,10,1000],['Tips','Acrílico','caja',3,1,15000],['Algodón','Insumos','paquete',4,2,5000]],
+barberia:[['Cuchillas','Insumos','caja',5,2,15000],['Cera para peinar','Venta','und',8,3,18000],['Talco','Insumos','und',3,1,8000],['Loción after shave','Insumos','und',3,1,20000],['Mascarilla negra','Insumos','und',4,2,15000],['Capas desechables','Insumos','paquete',2,1,12000]],
+cejas:[['Henna','Insumos','und',4,2,30000],['Kit de laminado','Insumos','kit',2,1,60000],['Pestañas pelo a pelo','Insumos','caja',5,2,25000],['Pegante de pestañas','Insumos','und',2,1,35000],['Cera','Insumos','lata',2,1,25000]],
+pelu:[['Tinte','Color','und',15,5,15000],['Oxigenta','Color','litro',3,1,18000],['Shampoo profesional','Lavado','litro',3,1,40000],['Acondicionador','Lavado','litro',3,1,40000],['Keratina','Tratamientos','litro',2,1,120000],['Papel aluminio','Insumos','rollo',2,1,15000]],
+estetica:[['Crema hidratante','Faciales','und',4,2,35000],['Cera depilatoria','Insumos','lata',3,1,25000],['Aceite de masaje','Insumos','litro',2,1,30000],['Toallas desechables','Insumos','paquete',4,2,12000]],
+otro:[]};
+const mkInv=(type,pre)=>(INVT[type]||[]).map(([n,c,u,st,mi,co],i)=>({id:(pre||'i'+uid())+i,name:n,cat:c,unit:u,stock:st,min:mi,cost:co}));
+const itm=id=>IV.find(x=>x.id===id);
+const invSt=x=>x.stock<=0?'out':x.stock<=x.min?'low':'ok';
+const invChip=x=>{const s=invSt(x);return s==='out'?'<span class="chip st-noshow">Agotado</span>':s==='low'?'<span class="chip st-pend">Bajo</span>':'<span class="chip st-done">OK</span>'};
+const invLow=()=>IV.filter(x=>invSt(x)!=='ok').sort((a,b)=>a.stock-b.stock);
+const nq=n=>Math.round((+n||0)*100)/100;
+let invF='todos',invQ='';
+function invAlertCard(){const l=invLow();if(!l.length)return '';const o=l.filter(x=>x.stock<=0).length;
+ return `<div class="card" style="border-color:#f1c9c4;background:#fff8f7"><div class="row between"><h2 style="margin:0">⚠️ Alerta de inventario</h2><span class="xs mut">${dShort(iso(today()))}</span></div>
+ <p class="sm mut" style="margin:4px 0 8px">${l.length} producto${l.length===1?' está':'s están'} en el mínimo${o?` · ${o} agotado${o===1?'':'s'}`:''}.</p>
+ ${l.slice(0,4).map(x=>`<div class="li"><div><b>${esc(x.name)}</b><div class="xs mut">Quedan ${nq(x.stock)} ${esc(x.unit)} · mínimo ${nq(x.min)}</div></div>${invChip(x)}</div>`).join('')}
+ <div class="row" style="gap:8px;margin-top:10px"><button class="btn s grow" onclick="go('inv')">Ver inventario</button><button class="btn s wa grow" onclick="shopList()">🛒 Lista de compras</button></div></div>`}
+function vInv(){const l=invLow(),val=IV.reduce((s,x)=>s+Math.max(0,x.stock)*(x.cost||0),0),cats=[...new Set(IV.map(x=>x.cat).filter(Boolean))].sort();
+ let list=IV.filter(x=>invF==='todos'||(invF==='bajos'?invSt(x)!=='ok':x.cat===invF));
+ if(invQ)list=list.filter(x=>normN(x.name+x.cat).includes(normN(invQ)));
+ list=list.sort((a,b)=>({out:0,low:1,ok:2}[invSt(a)]-{out:0,low:1,ok:2}[invSt(b)])||a.name.localeCompare(b.name));
+ return `<div class="row between" style="margin-bottom:10px"><h1>Inventario</h1><button class="btn s pri" onclick="editItem()">+ Producto</button></div>
+ <div class="hero"><div class="mut sm">Valor de tu inventario</div><div class="serif" style="font-size:34px;position:relative;z-index:1">${money(val)}</div>
+ <div class="kpis"><div class="kpi"><b>${IV.length}</b><span>productos</span></div><div class="kpi"><b>${l.filter(x=>x.stock>0).length}</b><span>bajos</span></div><div class="kpi"><b>${l.filter(x=>x.stock<=0).length}</b><span>agotados</span></div></div></div>
+ ${IV.length?`${l.length?`<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn wa grow" onclick="shopList()">🛒 Lista de compras (${l.length})</button></div>`:''}
+ <input placeholder="🔎 Buscar producto" value="${esc(invQ)}" oninput="invQ=this.value;clearTimeout(window._iq);window._iq=setTimeout(()=>{render();const i=document.querySelector('#app input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},350)" style="margin-bottom:10px">
+ <div class="pills" style="margin-bottom:12px">${[['todos','Todos'],['bajos','⚠️ Bajos'],...cats.map(c=>[c,c])].map(([k,v])=>`<button class="pill ${invF===k?'on':''}" data-k="${esc(k)}" onclick="invF=this.dataset.k;render()">${esc(v)}</button>`).join('')}</div>
+ <div class="card">${list.length?list.map(x=>`<div class="li"><div class="grow" style="cursor:pointer" onclick="openItem('${x.id}')"><b>${esc(x.name)}</b><div class="xs mut">${esc(x.cat||'Sin categoría')} · mín. ${nq(x.min)}${x.cost?' · '+money(x.cost)+'/'+esc(x.unit):''}</div></div>
+ <div class="row" style="gap:6px"><div style="text-align:right"><b style="font-size:17px;color:${invSt(x)==='out'?'var(--bad)':invSt(x)==='low'?'var(--pend)':'var(--ink)'}">${nq(x.stock)}</b><div class="xs mut">${esc(x.unit)}</div></div><button class="btn s" onclick="moveItem('${x.id}','use')" aria-label="Sacar">−</button><button class="btn s ok" onclick="moveItem('${x.id}','in')" aria-label="Entrada">+</button></div></div>`).join(''):'<div class="empty">No hay productos con ese filtro.</div>'}</div>
+ <p class="xs mut" style="text-align:center">Toca <b>−</b> cuando uses o vendas un producto y <b>+</b> cuando compres. Te aviso en Hoy cuando algo llegue al mínimo.</p>`
+ :`<div class="card empty"><div style="font-size:40px">📦</div><p style="margin:8px 0 14px">Lleva el control de tus productos e insumos y recibe una alerta cuando se estén acabando.</p>
+ ${(INVT[B.type]||[]).length?`<button class="btn pri full" onclick="IV=mkInv(B.type);save();render();toast('Productos cargados: ajusta cantidades y precios')">Cargar productos típicos de ${esc(TYPES[B.type][1].toLowerCase())}</button>`:''}
+ <button class="btn ghost full" style="margin-top:8px" onclick="editItem()">Agregar mi primer producto</button></div>`}`}
+function editItem(id){const x=id?itm(id):{name:'',cat:'',unit:'und',stock:'',min:1,cost:''};const cats=[...new Set(IV.map(y=>y.cat).filter(Boolean))];
+ modal(`<h2>${id?'Editar':'Nuevo'} producto</h2><label class="f">Nombre</label><input id="in" value="${esc(x.name)}" placeholder="Ej: Esmalte semipermanente rojo">
+ <label class="f">Categoría</label><input id="ic" value="${esc(x.cat)}" placeholder="Ej: Esmaltes, Insumos, Venta"><div class="pills" style="margin-top:8px">${(cats.length?cats:['Insumos','Venta']).map(c=>`<button class="pill" onclick="document.querySelector('#ic').value=this.textContent">${esc(c)}</button>`).join('')}</div>
+ <div class="row"><div class="grow"><label class="f">${id?'Cantidad actual':'Cantidad que tienes'}</label><input id="is" inputmode="decimal" value="${x.stock}"></div><div class="grow"><label class="f">Unidad</label><select id="iu">${['und','frasco','caja','paquete','litro','ml','gramos','rollo','lata','kit'].map(u=>`<option ${u===x.unit?'selected':''}>${u}</option>`).join('')}</select></div></div>
+ <div class="row"><div class="grow"><label class="f">Avisarme cuando queden</label><input id="im" inputmode="decimal" value="${x.min}"></div><div class="grow"><label class="f">Costo por unidad</label><input id="ico" inputmode="numeric" value="${x.cost||''}" placeholder="$0"></div></div>
+ <div id="ier" class="err"></div><button class="btn pri full" style="margin-top:16px" onclick="saveItem('${id||''}')">Guardar</button>
+ ${id?`<button class="btn bad full" style="margin-top:8px" onclick="if(confirm('¿Eliminar este producto y su historial?')){IV=IV.filter(y=>y.id!=='${id}');IM=IM.filter(y=>y.iid!=='${id}');save();closeM();render()}">Eliminar producto</button>`:''}`)}
+const numD=v=>+String(v||'').replace(',','.').replace(/[^\d.]/g,'')||0;
+function saveItem(id){const n=$('#in').value.trim();if(!n){$('#ier').textContent='Escribe el nombre del producto.';return}
+ const o={name:n,cat:$('#ic').value.trim(),unit:$('#iu').value,min:numD($('#im').value),cost:+$('#ico').value.replace(/\D/g,'')||0},st=numD($('#is').value);
+ if(id){const x=itm(id);if(st!==x.stock)IM.push({id:uid(),iid:id,date:iso(today()),qty:nq(st-x.stock),kind:'adj',note:'Ajuste manual'});Object.assign(x,o,{stock:st})}
+ else{const nid='i'+uid();IV.push({id:nid,...o,stock:st});if(st)IM.push({id:uid(),iid:nid,date:iso(today()),qty:st,kind:'in',note:'Cantidad inicial'})}
+ save();closeM();render();toast('Producto guardado')}
+const MK={in:'Entrada',use:'Uso en servicio',sale:'Venta',adj:'Ajuste'};
+function moveItem(id,kind){const x=itm(id);const isIn=kind==='in';
+ modal(`<h2>${isIn?'➕ Entrada':'➖ Salida'} · ${esc(x.name)}</h2><p class="sm mut">Hay ${nq(x.stock)} ${esc(x.unit)}.</p>
+ ${isIn?'':`<label class="f">Motivo</label><div class="pills" id="mk">${[['use','Uso en servicio'],['sale','Venta'],['adj','Daño o pérdida']].map(([k,v],i)=>`<button class="pill ${i===0?'on':''}" data-k="${k}" onclick="document.querySelectorAll('#mk .pill').forEach(p=>p.classList.remove('on'));this.classList.add('on')">${v}</button>`).join('')}</div>`}
+ <label class="f">Cantidad (${esc(x.unit)})</label><div class="row"><button class="btn" onclick="const i=document.querySelector('#mq');i.value=Math.max(0,numD(i.value)-1)">−</button><input id="mq" inputmode="decimal" value="1" style="text-align:center;font-size:22px;font-weight:700"><button class="btn" onclick="const i=document.querySelector('#mq');i.value=numD(i.value)+1">+</button></div>
+ ${isIn?`<label class="f">¿Cuánto pagaste en total? (opcional)</label><input id="mc" inputmode="numeric" placeholder="${x.cost?money(x.cost)+' c/u':'$0'}">
+ <label class="row sm" style="margin-top:10px;gap:8px"><input type="checkbox" id="mg" checked style="width:auto"> Registrarlo como gasto en Caja</label>`:''}
+ <label class="f">Nota (opcional)</label><input id="mn" placeholder="${isIn?'Ej: Proveedor, factura':'Ej: Cliente, servicio'}"><div id="mer" class="err"></div>
+ <button class="btn ${isIn?'ok':'pri'} full" style="margin-top:16px" onclick="saveMove('${id}','${kind}')">Guardar</button>`)}
+function saveMove(id,kind){const x=itm(id),q=numD($('#mq').value);if(!q){$('#mer').textContent='Escribe la cantidad.';return}
+ const k=kind==='in'?'in':($('#mk .pill.on')||{dataset:{k:'use'}}).dataset.k,note=$('#mn').value.trim();
+ if(k!=='in'&&q>x.stock&&!confirm(`Solo hay ${nq(x.stock)} ${x.unit}. ¿Guardar de todas formas?`))return;
+ const m={id:uid(),iid:id,date:iso(today()),qty:k==='in'?q:-q,kind:k,note};
+ if(k==='in'){const tot=+($('#mc').value||'').replace(/\D/g,'')||0;if(tot){m.amount=tot;x.cost=Math.round(tot/q)}
+  if($('#mg').checked&&(tot||x.cost))EX.push({id:uid(),concept:'Compra: '+x.name,amount:tot||Math.round(x.cost*q),date:iso(today())})}
+ const was=invSt(x);x.stock=nq(x.stock+m.qty);IM.push(m);save();closeM();render();
+ const now=invSt(x);toast(now!=='ok'&&was==='ok'?`⚠️ ${x.name} quedó en el mínimo`:now==='out'?`${x.name} se agotó`:'Guardado')}
+function openItem(id){const x=itm(id),h=IM.filter(m=>m.iid===id).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).slice(0,30);
+ const m30=IM.filter(m=>m.iid===id&&m.qty<0&&m.date>=addD(iso(today()),-30)).reduce((s,m)=>s-m.qty,0);
+ modal(`<div class="row between"><h2 style="margin:0">${esc(x.name)}</h2>${invChip(x)}</div><p class="sm mut">${esc(x.cat||'Sin categoría')}</p>
+ <div class="kpis" style="grid-template-columns:repeat(3,1fr)">${[[nq(x.stock)+' '+x.unit,'hay'],[nq(x.min),'mínimo'],[nq(m30),'usado en 30 días']].map(([a,b])=>`<div class="card" style="margin:0;padding:10px"><b>${esc(String(a))}</b><div class="xs mut">${b}</div></div>`).join('')}</div>
+ ${m30&&x.stock>0?`<p class="sm mut" style="margin-top:10px">A este ritmo te alcanza para unos <b>${Math.max(1,Math.round(x.stock/(m30/30)))} días</b>.</p>`:''}
+ <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="moveItem('${id}','use')">➖ Salida</button><button class="btn ok grow" onclick="moveItem('${id}','in')">➕ Entrada</button></div>
+ <h2 style="margin-top:16px">Movimientos</h2><div class="card">${h.length?h.map(m=>`<div class="li"><div><b>${MK[m.kind]||m.kind}</b><div class="xs mut">${dShort(m.date)}${m.note?' · '+esc(m.note):''}${m.amount?' · '+money(m.amount):''}</div></div><b style="color:${m.qty<0?'var(--bad)':'var(--ok)'}">${m.qty>0?'+':''}${nq(m.qty)}</b></div>`).join(''):'<div class="empty">Sin movimientos todavía.</div>'}</div>
+ <button class="btn ghost full" onclick="editItem('${id}')">✏️ Editar producto</button>`)}
+function shopList(){const l=invLow();if(!l.length){toast('No hay productos bajos');return}
+ const txt=`🛒 Lista de compras · ${B.name}\n${cap(dLong(iso(today())))}\n\n${l.map(x=>{const b=Math.max(1,Math.ceil(x.min*2-x.stock));return `• ${x.name}: comprar ${nq(b)} ${x.unit} (quedan ${nq(x.stock)})`}).join('\n')}${l.some(x=>x.cost)?`\n\n💵 Aproximado: ${money(l.reduce((s,x)=>s+Math.max(1,Math.ceil(x.min*2-x.stock))*(x.cost||0),0))}`:''}`;
+ window._sl=txt;modal(`<h2>🛒 Lista de compras</h2><p class="sm mut">Lo que está en el mínimo o agotado. Sugiero comprar hasta el doble del mínimo.</p><pre style="white-space:pre-wrap;font-family:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px">${esc(txt)}</pre>
+ <div class="row" style="margin-top:12px"><button class="btn grow" onclick="copyTxt(window._sl)">Copiar</button><button class="btn wa grow" onclick="window.open('https://wa.me/?text='+encodeURIComponent(window._sl),'_blank')">WhatsApp</button></div>`)}
 </script>
 <script>(function(){const m=(location.hash||'').match(/activar=([^&]+)/);if(!m)return;verifyLic(decodeURIComponent(m[1])).then(n=>{try{history.replaceState(null,'',location.pathname)}catch(e){}if(n)licOK(n);else{const M='Ese enlace de activación no es válido. Escríbenos por WhatsApp al 318 717 9215.';showAct=true;render();const e=document.getElementById('aerr');if(e)e.textContent=M;else{const d=document.createElement('div');d.textContent=M;d.style.cssText='position:fixed;left:16px;right:16px;bottom:24px;z-index:9999;background:#c4473d;color:#fff;padding:14px;border-radius:12px;font:600 15px system-ui;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}}})})();</script>
 </body>
