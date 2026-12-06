@@ -250,7 +250,8 @@ function render(){
  nav.innerHTML=navHTML();
  const tb=lic&&lic.trial?`<div class="banner row between"><span>🎁 Prueba gratis: <b>${trialLeft()} día${trialLeft()===1?'':'s'}</b></span><button class="btn s dark" onclick="showAct=true;render()">Activar</button></div>`:'';
  const demo=B.demo?`<div class="banner" style="background:var(--confb)"><b>Estás viendo datos de ejemplo.</b> Explora con calma. <a href="#" onclick="clearDemo();return false">Empezar con mis datos</a></div>`:'';
- $('#app').innerHTML=tb+demo+backBar()+({hoy:vHoy,agenda:vAgenda,clientes:vClientes,caja:vCaja,inv:vInv,mas:vMas}[tab])();
+ let body;try{body=({hoy:vHoy,agenda:vAgenda,clientes:vClientes,caja:vCaja,inv:vInv,mas:vMas}[tab]||vHoy)()}catch(e){console.error(e);body=`<div class="card empty"><div style="font-size:36px">⚠️</div><p style="margin:8px 0 12px">No se pudo mostrar esta pantalla. Tus datos están a salvo.</p><button class="btn pri" onclick="location.reload()">Recargar</button><p class="xs mut" style="margin-top:10px">Si sigue, escríbenos al WhatsApp 318 717 9215.<br><small>${esc(String(e&&e.message||e))}</small></p></div>`}
+ $('#app').innerHTML=tb+demo+backBar()+body;
 }
 let navStack=[];
 try{if(!location.hash.startsWith('#r=')&&!location.hash.startsWith('#p=')){history.replaceState({root:1},'');history.pushState({app:1},'')}}catch(e){}
@@ -764,7 +765,7 @@ const invChip=x=>{const s=invSt(x);return s==='out'?'<span class="chip st-noshow
 const invLow=()=>IV.filter(x=>invSt(x)!=='ok').sort((a,b)=>a.stock-b.stock);
 const nq=n=>Math.round((+n||0)*100)/100;
 let invF='todos',invQ='';
-function invAlertCard(){const l=invLow();if(!l.length)return '';const o=l.filter(x=>x.stock<=0).length;
+function invAlertCard(){if(typeof IV==='undefined'||!Array.isArray(IV))return '';const l=invLow();if(!l.length)return '';const o=l.filter(x=>x.stock<=0).length;
  return `<div class="card" style="border-color:#f1c9c4;background:#fff8f7"><div class="row between"><h2 style="margin:0">⚠️ Alerta de inventario</h2><span class="xs mut">${dShort(iso(today()))}</span></div>
  <p class="sm mut" style="margin:4px 0 8px">${l.length} producto${l.length===1?' está':'s están'} en el mínimo${o?` · ${o} agotado${o===1?'':'s'}`:''}.</p>
  ${l.slice(0,4).map(x=>`<div class="li"><div><b>${esc(x.name)}</b><div class="xs mut">Quedan ${nq(x.stock)} ${esc(x.unit)} · mínimo ${nq(x.min)}</div></div>${invChip(x)}</div>`).join('')}
