@@ -747,7 +747,6 @@ function sendProAgenda(pid){const p=pro(pid),u=proURL(pid),txt=`Hola ${p.name.sp
  modal(`<h2>📲 Agenda de ${esc(p.name.split(' ')[0])}</h2><p class="sm mut">Un link solo para ver: sus citas de los próximos 7 días, su ocupación y cuánto lleva ganado y por ganar. Envíaselo cada mañana o cuando cambie su agenda.</p>
  <div class="row" style="margin-top:12px"><button class="btn wa grow" onclick="window.open('https://wa.me/${phoneWA(p.phone)}?text='+encodeURIComponent(${JSON.stringify(txt).replace(/"/g,'&quot;')}),'_blank')">Enviar por WhatsApp</button><button class="btn grow" onclick="window.open(window._pu,'_blank')">Ver</button></div>
  ${p.phone?'':`<p class="xs mut" style="margin-top:8px">Agrega su celular en Equipo para que se abra directo su chat.</p>`}<button class="btn ghost full" style="margin-top:8px" onclick="vTeam()">Volver al equipo</button>`)}
-render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&B)render()});
 
@@ -841,6 +840,7 @@ function invUse(a){if(a.invd)return '';const u=(svc(a.sid).uses||[]).filter(x=>i
  a.invd=1;
  return `<div class="card" style="margin-top:12px;padding:12px 14px"><b>📦 Se descontó del inventario</b>${u.map(x=>{const it=itm(x.iid);return `<div class="li sm"><span>${esc(it.name)} −${nq(x.qty)}</span><span class="mut">quedan ${nq(it.stock)} ${esc(it.unit)}</span></div>`}).join('')}${al.length?`<div class="banner" style="margin:8px 0 0">⚠️ ${al.map(i=>esc(i.name)).join(', ')} ${al.length===1?'quedó':'quedaron'} en el mínimo. <a href="#" onclick="closeM();shopList();return false">Ver lista de compras</a></div>`:''}</div>`}
 function invRestore(a){if(!a||!a.invd)return;IM.filter(m=>m.aid===a.id).forEach(m=>{const it=itm(m.iid);if(it)it.stock=nq(it.stock-m.qty)});IM=IM.filter(m=>m.aid!==a.id);a.invd=0}
+render();
 </script>
 <script>(function(){const m=(location.hash||'').match(/activar=([^&]+)/);if(!m)return;verifyLic(decodeURIComponent(m[1])).then(n=>{try{history.replaceState(null,'',location.pathname)}catch(e){}if(n)licOK(n);else{const M='Ese enlace de activación no es válido. Escríbenos por WhatsApp al 318 717 9215.';showAct=true;render();const e=document.getElementById('aerr');if(e)e.textContent=M;else{const d=document.createElement('div');d.textContent=M;d.style.cssText='position:fixed;left:16px;right:16px;bottom:24px;z-index:9999;background:#c4473d;color:#fff;padding:14px;border-radius:12px;font:600 15px system-ui;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}}})})();</script>
 </body>
