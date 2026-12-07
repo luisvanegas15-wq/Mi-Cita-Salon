@@ -174,7 +174,7 @@ const toMin=t=>{const[a,b]=(t||'0:0').split(':').map(Number);return a*60+b};
 const fromMin=m=>pad(Math.floor(m/60))+':'+pad(m%60);
 const h12=t=>{let[a,b]=t.split(':').map(Number);const p=a>=12?'p. m.':'a. m.';a=a%12||12;return a+':'+pad(b)+' '+p};
 const money=n=>'$'+Math.round(n||0).toLocaleString('es-CO');
-const kM=v=>Math.abs(v)>=1e6?'$'+(v/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' M':money(v);
+const kM=v=>Math.abs(v)>=1e6?'$'+(v/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' M':Math.abs(v)>=1e5?'$'+Math.round(v/1000)+' mil':money(v);
 const dLong=s=>parse(s).toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
 const dShort=s=>parse(s).toLocaleDateString('es-CO',{day:'numeric',month:'short'});
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
