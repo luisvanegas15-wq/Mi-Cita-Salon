@@ -40,7 +40,7 @@ textarea{min-height:70px;resize:vertical}
 .hero .mut{color:#cdbfcc}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;position:relative;z-index:1}
 .kpi{background:rgba(255,255,255,.08);border-radius:14px;padding:10px}
-.kpi b{display:block;font-size:19px}
+.kpi{min-width:0}.kpi b{display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi span{font-size:11.5px;color:#cdbfcc}
 .chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
 .st-pend{background:var(--pendb);color:var(--pend)}.st-conf{background:var(--confb);color:var(--conf)}.st-done{background:var(--okb);color:var(--ok)}.st-noshow{background:var(--badb);color:var(--bad)}.st-cancel{background:#eee;color:#888}
@@ -174,6 +174,7 @@ const toMin=t=>{const[a,b]=(t||'0:0').split(':').map(Number);return a*60+b};
 const fromMin=m=>pad(Math.floor(m/60))+':'+pad(m%60);
 const h12=t=>{let[a,b]=t.split(':').map(Number);const p=a>=12?'p. m.':'a. m.';a=a%12||12;return a+':'+pad(b)+' '+p};
 const money=n=>'$'+Math.round(n||0).toLocaleString('es-CO');
+const kM=v=>Math.abs(v)>=1e6?'$'+(v/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' M':money(v);
 const dLong=s=>parse(s).toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
 const dShort=s=>parse(s).toLocaleDateString('es-CO',{day:'numeric',month:'short'});
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -452,7 +453,7 @@ function vCaja(){const[a,b]=range(cajaP),inR=x=>x.date>=a&&x.date<=b;
  const mxS=Math.max(...st.map(x=>x.sales),1);
  return `<h1 style="margin-bottom:10px">Caja</h1><div class="seg">${[['hoy','Hoy'],['semana','Semana'],['mes','Mes']].map(([k,v])=>`<button class="${cajaP===k?'on':''}" onclick="cajaP='${k}';render()">${v}</button>`).join('')}</div>
  <div class="hero"><div class="mut sm">Ganancia del salón ${cajaP==='hoy'?'hoy':cajaP==='semana'?'esta semana':'este mes'}</div><div class="serif" style="font-size:34px;position:relative;z-index:1">${money(inc-coms-out)}</div>
- <div class="kpis"><div class="kpi"><b>${money(inc)}</b><span>ventas</span></div><div class="kpi"><b>${money(coms)}</b><span>comisiones</span></div><div class="kpi"><b>${money(out)}</b><span>gastos</span></div></div></div>
+ <div class="kpis"><div class="kpi"><b>${kM(inc)}</b><span>ventas</span></div><div class="kpi"><b>${kM(coms)}</b><span>comisiones</span></div><div class="kpi"><b>${kM(out)}</b><span>gastos</span></div></div></div>
  <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn dark grow nw" onclick="closeDay()">🧾 Cierre de hoy</button><button class="btn grow nw" onclick="payroll()">💸 Liquidar equipo</button></div><button class="btn ghost full" style="margin-bottom:12px" onclick="go('rep')">📊 Reportes del negocio</button>
  ${pendDep?`<div class="banner" style="background:var(--okb)">💰 Tienes <b>${money(pendDep)}</b> en abonos de citas que aún no se atienden.</div>`:''}
  <div class="grid2"><div class="card"><h2>Equipo</h2>${st.length?st.map(x=>`<div class="li" style="display:block"><div class="row between"><b><span class="dot" style="background:${x.p.color}"></span>${esc(x.p.name)}</b><b>${money(x.sales)}</b></div><div class="ob" style="margin:6px 0"><i style="width:${Math.round(x.sales/mxS*100)}%;background:${x.p.color}"></i></div><div class="xs mut">${x.n} atendida${x.n===1?'':'s'}${x.ns?' · '+x.ns+' no vino':''} · comisión ${x.p.comm||0}% = ${money(x.com)}${x.tips?' · propinas '+money(x.tips):''} · <b style="color:var(--ink)">a pagar ${money(x.pay)}</b></div></div>`).join(''):'<div class="empty">Agrega tu equipo en Más → Equipo.</div>'}</div>
@@ -488,7 +489,7 @@ function vMas(){const l=lic&&!lic.trial;
  <div class="card" style="padding:4px 16px">
  ${[['vTeam()','👥','Equipo y comisiones'],["go('inv')",'📦','Inventario y alertas'],["go('rep')",'📊','Reportes del negocio'],['enterPro()','👤','Modo profesional'],['vLink()','🔗','Link de reservas'],['shareSlots()','📣','Compartir espacios libres'],['vWait()','⏳','Lista de espera'],['editBiz()','🏪','Mi salón y horario'],['vSvc()','💅','Servicios, precios y adicionales'],['vTpl()','💬','Mensajes de WhatsApp'],['vPin()','🔒',B.pin?'Cambiar o quitar PIN':'Proteger con PIN'],['vBackup()','💾','Copia de seguridad'],['vLegal()','📄','Privacidad y términos'],['vHelp()','❓','Cómo instalar y usar']].map(([f,i,t])=>`<div class="li" style="cursor:pointer" onclick="${f}"><span>${i} ${t}</span><span class="mut">›</span></div>`).join('')}</div>
  <div class="card"><div class="row between"><div><b>${l?'App activada':'Prueba gratis'}</b><div class="sm mut">${l?esc(lic.name)+' · '+esc(lic.code):trialLeft()+' día'+(trialLeft()===1?'':'s')+' restantes'}</div></div>${l?'<span class="chip st-done">Activa</span>':`<button class="btn s pri" onclick="showAct=true;render()">Activar</button>`}</div></div>
- <p class="xs mut" style="text-align:center;margin-top:16px">MiCita Salón · LV Studio · Tus datos se guardan solo en este celular. · Versión 6-dic-D</p>`}
+ <p class="xs mut" style="text-align:center;margin-top:16px">MiCita Salón · LV Studio · Tus datos se guardan solo en este celular. · Versión 6-dic-E</p>`}
 function vTeam(){modal(`<div class="row between"><h2 style="margin:0">Equipo</h2><button class="btn s pri" onclick="editPro()">+ Agregar</button></div>
  <p class="sm mut" style="margin:6px 0 10px">Cada cita se asigna a un profesional. La comisión es el porcentaje de sus ventas que le pagas (0% si es el dueño o tiene sueldo fijo). Las propinas son 100% suyas.</p>
  <div class="card">${PR.length?PR.map(p=>`<div class="li" style="cursor:pointer;${p.on===false?'opacity:.5':''}" onclick="editPro('${p.id}')"><div class="row"><span class="av" style="background:${p.color};width:36px;height:36px;font-size:13px">${esc(initials(p.name))}</span><div><b>${esc(p.name)}</b><div class="xs mut">${p.on===false?'Inactivo · ':''}Comisión ${p.comm||0}%${p.phone?' · '+esc(p.phone):''}</div></div></div><span class="row" style="gap:6px"><button class="btn s wa nw" onclick="event.stopPropagation();sendProAgenda('${p.id}')">📲 Agenda</button><span class="mut">›</span></span></div>`).join(''):'<div class="empty">Aún no hay profesionales.</div>'}</div>
